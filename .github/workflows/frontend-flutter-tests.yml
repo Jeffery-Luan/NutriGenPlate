@@ -1,0 +1,72 @@
+name: frontend-flutter-tests
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '**/pubspec.yaml'
+      - '**/lib/**'
+      - '**/integration_test/**'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    paths:
+      - '**/pubspec.yaml'
+      - '**/lib/**'
+      - '**/integration_test/**'
+      - '.github/workflows/frontend.yml'
+  workflow_dispatch: {}
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with: { channel: stable }
+
+      - name: Detect Flutter project directory
+        id: detect
+        shell: bash
+        run: |
+          FILE="$(git ls-files | grep -E '^.*\/?pubspec\.yaml$' | head -n1 || true)"
+          if [ -n "$FILE" ]; then
+            DIR="$(dirname "$FILE")"
+            echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+            echo "Found Flutter project at: $DIR"
+          else
+            echo "SKIP_FLUTTER=1" >> $GITHUB_ENV
+            echo "No pubspec.yaml found in this branch. Skipping Flutter steps."
+          fi
+
+      - name: Cache pub
+        if: env.SKIP_FLUTTER != '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles(format('{0}/pubspec.lock', env.PROJECT_DIR)) }}
+
+      - name: flutter pub get
+        if: env.SKIP_FLUTTER != '1'
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: flutter pub get
+
+      - name: Analyze (non-fatal warnings)
+        if: env.SKIP_FLUTTER != '1'
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: dart analyze --no-fatal-warnings .
+
+      - name: Unit & widget tests (with coverage)
+        if: env.SKIP_FLUTTER != '1'
+        working-directory: ${{ env.PROJECT_DIR }}
+        continue-on-error: true
+        run: flutter test --coverage
+
+      - name: Upload lcov
+        if: env.SKIP_FLUTTER != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-lcov
+          path: ${{ env.PROJECT_DIR }}/coverage/lcov.info

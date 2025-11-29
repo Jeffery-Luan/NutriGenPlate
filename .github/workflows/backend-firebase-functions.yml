@@ -1,0 +1,58 @@
+name: backend-firebase-functions
+
+on:
+  push:
+    branches: ['feature/backend/firebase-functions-upload']
+  pull_request:
+    branches: ['feature/backend/firebase-functions-upload']
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature/backend/firebase-functions-upload
+        uses: actions/checkout@v4
+        with:
+          
+          ref: refs/heads/feature/backend/firebase-functions-upload
+          fetch-depth: 1
+
+      - name: Debug - confirm branch & files
+        run: |
+          echo "GITHUB_REF=$GITHUB_REF"
+          echo "GITHUB_SHA=$GITHUB_SHA"
+          git rev-parse --abbrev-ref HEAD || true
+          pwd
+          ls -la
+          echo "--- package.json head ---"
+          head -n 20 package.json || true
+          echo "--- __tests__ ---"
+          ls -la __tests__ || true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install
+        run: npm install --legacy-peer-deps
+
+      - name: Lint
+        run: npm run lint --silent
+
+      - name: Unit tests
+        run: npm test --silent
+
+      - name: Upload Jest report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firebase-functions-jest-report
+          path: |
+            junit.xml
+            coverage/

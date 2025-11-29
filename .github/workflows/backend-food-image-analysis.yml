@@ -1,0 +1,75 @@
+name: backend-food-image-analysis
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'backend/**'
+      - 'tests/**'
+      - 'requirements.txt'
+      - '.github/workflows/backend.yml'
+      - 'main.py'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'tests/**'
+      - 'requirements.txt'
+      - '.github/workflows/backend.yml'
+      - 'main.py'
+  workflow_dispatch: {}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11']   # Only run 3.11 for now
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # If a backend/ folder exists, use it as WORKDIR
+      - name: Set WORKDIR to backend
+        if: ${{ hashFiles('backend/**') != '' }}
+        run: |
+          echo "WORKDIR=backend" >> $GITHUB_ENV
+          if [ -f backend/requirements.txt ]; then
+            echo "REQ_FILE=backend/requirements.txt" >> $GITHUB_ENV
+          fi
+
+      # Otherwise fallback to repo root
+      - name: Set WORKDIR to repo root
+        if: ${{ hashFiles('backend/**') == '' }}
+        run: |
+          echo "WORKDIR=." >> $GITHUB_ENV
+          if [ -f requirements.txt ]; then
+            echo "REQ_FILE=requirements.txt" >> $GITHUB_ENV
+          fi
+
+      - name: Install minimal deps
+        run: |
+          python -m pip install -U pip
+          if [ -n "${{ env.REQ_FILE }}" ]; then
+            pip install -r "${{ env.REQ_FILE }}"
+          fi
+          # Minimal toolchain for the food image analysis endpoint
+          pip install fastapi uvicorn pytest httpx pillow python-multipart
+
+      - name: Run food-image-analysis tests only
+        run: |
+          cd "${{ env.WORKDIR }}"
+          # Prefer the focused test; fallback to all tests if present; otherwise skip gracefully
+          if [ -f tests/test_analyze_food_image.py ]; then
+            pytest -q tests/test_analyze_food_image.py --maxfail=1 --disable-warnings
+          elif [ -d tests ]; then
+            pytest -q --maxfail=1 --disable-warnings
+          else
+            echo "No tests found. Skipping."
+          fi

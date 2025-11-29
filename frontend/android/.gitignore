@@ -1,0 +1,31 @@
+/.gradle/
+/captures/
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# CocoaPods (iOS/macOS)
+ios/Pods/
+macos/Pods/
+ios/.symlinks/
+macos/.symlinks/
+macos/Flutter/ephemeral/
+
+# Flutter iOS/macOS generated
+ios/Flutter/Generated.xcconfig
+ios/Flutter/Flutter.podspec
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+macos/Flutter/GeneratedPluginRegistrant.swift
+
+# Xcode user-specific noise
+**/*.xcuserstate
+**/*.xcscmblueprint
+**/*.xccheckout
+**/*xcuserdata/

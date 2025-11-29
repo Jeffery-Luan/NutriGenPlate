@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "673689020207",
+    "project_id": "food-science-app-9c60f",
+    "storage_bucket": "food-science-app-9c60f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:673689020207:android:a6cd9571babd19aaf2a3da",
+        "android_client_info": {
+          "package_name": "com.foodscience.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "673689020207-ojfi0kp761ipa22bc2hj42ftski4t2hg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodscience.app",
+            "certificate_hash": "09924efa485754709b10db4604e4efb0bbf0e370"
+          }
+        },
+        {
+          "client_id": "673689020207-epgehssbpsptko5v5hvqtn3u8re32kin.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXIzxiggv4ts_RiNf9UImPyA9y4r04u84"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "673689020207-epgehssbpsptko5v5hvqtn3u8re32kin.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "673689020207-i5hfa2cj7a91dk7spvgf1d79g16mk57u.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.foodscience.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
